@@ -118,6 +118,17 @@ section[id]{scroll-margin-top:72px}
 .motion [data-r="zoom"] img{transition:transform 2.6s var(--ease) var(--d,0ms),opacity 1.6s ease var(--d,0ms)}
 .motion [data-r="zoom"]:not(.in) img{transform:scale(1.25);opacity:0}
 
+/* phone: formats become a swipeable row */
+.formats-dots{display:none}
+@media (max-width:760px){
+.formats-track{display:flex !important;gap:14px !important;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin-left:calc(-1 * clamp(20px, 5vw, 64px));margin-right:calc(-1 * clamp(20px, 5vw, 64px));padding:0 clamp(20px, 5vw, 64px) 4px;scroll-padding:0 clamp(20px, 5vw, 64px)}
+.formats-track::-webkit-scrollbar{display:none}
+.formats-track > article{flex:0 0 80%;min-width:0;scroll-snap-align:start}
+.formats-dots{display:flex;gap:6px;margin-top:28px}
+.formats-dots span{width:16px;height:2px;background:#C5CDD7;transition:width .3s ease,background-color .3s ease}
+.formats-dots span.on{width:32px;background:#0E1A2B}
+}
+
 @media (prefers-reduced-motion:reduce){.scroll-cue::after{display:none}}
 </style>
 </head>
@@ -198,7 +209,7 @@ section[id]{scroll-margin-top:72px}
   <div style="max-width: 1280px; margin: 0 auto; box-sizing: border-box; padding: 0 clamp(20px, 5vw, 64px)">
     <p data-r="up" style="margin: 0 0 16px; font-size: 15px; font-weight: 600; color: #4F5D70">Coaching, curriculum, workshop &amp; events</p>
     <h2 data-r="words" style="margin: 0; max-width: 22ch; font-family: Newsreader, Georgia, serif; font-weight: 400; font-size: clamp(34px, 4vw, 54px); line-height: 1.1; letter-spacing: -0.01em; color: #0E1A2B; text-wrap: balance">Practical formats that bring the principles of Viewpoint Method into real life.</h2>
-    <div style="margin-top: clamp(48px, 6vw, 72px); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 48px 32px">
+    <div class="formats-track" style="margin-top: clamp(48px, 6vw, 72px); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 48px 32px">
       <article data-r="card" style="display: flex; flex-direction: column; gap: 14px">
         <div class="rv-img" style="overflow: hidden; border-radius: 2px"><img loading="lazy" src="https://static.wixstatic.com/media/9eb01c_1a4849623ab547ab94d05caa7bd0a824~mv2.jpeg/v1/fit/w_1000,h_1400,q_85,enc_auto/curriculum.jpg" alt="Filming a Viewpoint Method curriculum session" style="width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 2px; display: block"></div>
         <h3 style="margin: 10px 0 0; font-family: Newsreader, Georgia, serif; font-weight: 400; font-size: 32px; line-height: 1.1; color: #0E1A2B">Curriculum</h3>
@@ -218,6 +229,7 @@ section[id]{scroll-margin-top:72px}
         <a class="tlink" href="/method/" style="font-weight: 600; text-underline-offset: 6px; text-decoration-thickness: 1px">Learn More</a>
       </article>
     </div>
+    <div class="formats-dots" aria-hidden="true"><span class="on"></span><span></span><span></span></div>
   </div>
 </section>
 
@@ -340,6 +352,21 @@ section[id]{scroll-margin-top:72px}
   }
   window.addEventListener('scroll', firstScroll, {passive: true});
   firstScroll();
+  // Phone: keep the position marks under the swipeable formats row in step.
+  var track = document.querySelector('.formats-track'), marks = document.querySelectorAll('.formats-dots span');
+  if (track && marks.length) {
+    var queued = 0;
+    var sync = function(){
+      queued = 0;
+      var cards = track.children, base = track.getBoundingClientRect().left + (parseFloat(getComputedStyle(track).paddingLeft) || 0);
+      var best = 0, bestD = 1e9;
+      for (var i = 0; i < cards.length; i++) { var d = Math.abs(cards[i].getBoundingClientRect().left - base); if (d < bestD) { bestD = d; best = i; } }
+      if (track.scrollLeft > 0 && track.scrollLeft + track.clientWidth >= track.scrollWidth - 4) best = cards.length - 1;
+      [].forEach.call(marks, function(m, i){ m.classList.toggle('on', i === best); });
+    };
+    track.addEventListener('scroll', function(){ if (!queued) queued = requestAnimationFrame(sync); }, {passive: true});
+  }
+
   if (!motion) return;
 
   // Split headlines into masked words.
