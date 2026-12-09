@@ -1,5 +1,7 @@
-# Viewpoint Method website preview
+# Viewpoint Method website
 
-Redesign preview for review. Live at https://preview.viewpointmethod.com (not indexed by search engines). The current site at viewpointmethod.com is unchanged.
+Live at https://www.viewpointmethod.com (GitHub Pages, custom domain via the CNAME file).
 
-Static pages: `/`, `/method/`, `/plan/`. Images and videos load from the existing Wix media library.
+Static pages: `/`, `/method/`, `/plan/`, `/the-guru-theory/`. Images and videos load from the Wix media library of the former Wix site, so keep that Wix site and its media in place.
+
+Redirect pages keep old links working: `/book` (business card QR, to thegurutheory.guru), `/connect`, `/joinus`, `/blank`, `/blank-1`, `/coaching`, `/message`. Unknown paths go to the homepage via `404.html`.
