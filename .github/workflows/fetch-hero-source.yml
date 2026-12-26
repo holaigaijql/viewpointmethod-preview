@@ -1,0 +1,34 @@
+# One-off, approved by the site owner: download the source of the new homepage video
+# (Pexels video 40895700, Pexels License) into the side branch media-src, which is not deployed.
+# Remove this workflow and the branch once the loop is made.
+name: Fetch hero video source
+on:
+  push:
+    paths: ['.github/workflows/fetch-hero-source.yml']
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download into an orphan branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan media-src
+          git rm -rfq .
+          mkdir src
+          curl -fsSL --retry 3 -A 'Mozilla/5.0' -o src/hero-4k.mp4 https://videos.pexels.com/video-files/40895700/17483690_3840_2160_30fps.mp4
+          curl -fsSL --retry 3 -A 'Mozilla/5.0' -o src/hero-1080.mp4 https://videos.pexels.com/video-files/40895700/17483686_1920_1080_30fps.mp4
+          ls -la src
+          size=$(stat -c %s src/hero-4k.mp4)
+          if [ "$size" -gt 90000000 ]; then
+            sudo apt-get -qq update >/dev/null && sudo apt-get -qq install -y ffmpeg >/dev/null
+            ffmpeg -loglevel error -y -i src/hero-4k.mp4 -an -c:v libx264 -preset medium -crf 15 -pix_fmt yuv420p src/hero-4k-crf15.mp4
+            mv src/hero-4k-crf15.mp4 src/hero-4k.mp4
+            ls -la src
+          fi
+          git add src
+          git commit -qm "Source of the homepage video (Pexels 40895700)"
+          git push -f origin media-src
