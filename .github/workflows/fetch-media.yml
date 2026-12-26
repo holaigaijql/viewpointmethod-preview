@@ -1,0 +1,40 @@
+# One-off, approved by the site owner: copy the site's media into this repo so it no longer loads from Wix.
+# Own Viewpoint Method uploads and Unsplash photos from the Wix media library, plus free Pexels replacements
+# for the three Wix stock items. Remove this workflow after it has run.
+name: Copy media into the repo
+on:
+  push:
+    paths: ['.github/media-urls.txt']
+permissions:
+  contents: write
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download
+        run: |
+          mkdir -p assets/media
+          while read -r name url; do
+            [ -z "$name" ] && continue
+            curl -fsSL --retry 3 -A 'Mozilla/5.0' -H 'Accept: image/jpeg,image/png,video/mp4,*/*;q=0.1' -o "assets/media/$name" "$url"
+          done < .github/media-urls.txt
+          file assets/media/*
+      - name: Keep the videos small enough for GitHub
+        run: |
+          sudo apt-get -qq update >/dev/null && sudo apt-get -qq install -y ffmpeg >/dev/null
+          for f in assets/media/story.mp4 assets/media/hero.mp4; do
+            size=$(stat -c %s "$f")
+            if [ "$size" -gt 40000000 ]; then
+              ffmpeg -loglevel error -y -i "$f" -vf "scale=-2:720" -c:v libx264 -preset veryfast -crf 26 -c:a aac -b:a 128k -movflags +faststart small.mp4
+              mv small.mp4 "$f"
+            fi
+          done
+          ls -la assets/media
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/media
+          git commit -m "Copy site media into the repo (own uploads, Unsplash, Pexels replacements)" || exit 0
+          git push
