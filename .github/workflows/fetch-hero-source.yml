@@ -1,6 +1,6 @@
 # One-off, approved by the site owner: download the source of the new homepage video
-# (Pexels video 40895700, Pexels License) into the side branch media-src, which is not deployed.
-# Remove this workflow and the branch once the loop is made.
+# (Pexels video 5354680, Pexels License) into the side branch media-src, which is not deployed.
+# Files over 85 MB are split losslessly so they fit GitHub's limit. Remove this workflow and the branch once the loop is made.
 name: Fetch hero video source
 on:
   push:
@@ -19,16 +19,22 @@ jobs:
           git checkout --orphan media-src
           git rm -rfq .
           mkdir src
-          curl -fsSL --retry 3 -A 'Mozilla/5.0' -o src/hero-4k.mp4 https://videos.pexels.com/video-files/40895700/17483690_3840_2160_30fps.mp4
-          curl -fsSL --retry 3 -A 'Mozilla/5.0' -o src/hero-1080.mp4 https://videos.pexels.com/video-files/40895700/17483686_1920_1080_30fps.mp4
+          curl -fsSL --retry 3 -A 'Mozilla/5.0' -o src/hero-4k.mp4 https://videos.pexels.com/video-files/5354680/5354680-uhd_3840_2160_30fps.mp4
+          curl -fsSL --retry 3 -A 'Mozilla/5.0' -o src/hero-1080.mp4 https://videos.pexels.com/video-files/5354680/5354680-hd_1920_1080_30fps.mp4
           ls -la src
-          size=$(stat -c %s src/hero-4k.mp4)
-          if [ "$size" -gt 90000000 ]; then
-            sudo apt-get -qq update >/dev/null && sudo apt-get -qq install -y ffmpeg >/dev/null
-            ffmpeg -loglevel error -y -i src/hero-4k.mp4 -an -c:v libx264 -preset medium -crf 15 -pix_fmt yuv420p src/hero-4k-crf15.mp4
-            mv src/hero-4k-crf15.mp4 src/hero-4k.mp4
-            ls -la src
-          fi
+          for f in src/hero-4k.mp4 src/hero-1080.mp4; do
+            size=$(stat -c %s "$f")
+            if [ "$size" -gt 85000000 ]; then
+              command -v ffmpeg >/dev/null || { sudo apt-get -qq update >/dev/null && sudo apt-get -qq install -y ffmpeg >/dev/null; }
+              dur=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$f")
+              parts=$(( size / 70000000 + 1 ))
+              seg=$(python3 -c "print(round($dur/$parts, 2))")
+              base="${f%.mp4}"
+              ffmpeg -loglevel error -y -i "$f" -c copy -an -f segment -segment_time "$seg" -reset_timestamps 1 "${base}-part%02d.mp4"
+              rm "$f"
+            fi
+          done
+          ls -la src
           git add src
-          git commit -qm "Source of the homepage video (Pexels 40895700)"
+          git commit -qm "Source of the homepage video (Pexels 5354680)"
           git push -f origin media-src
