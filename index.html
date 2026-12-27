@@ -399,7 +399,11 @@ section[id]{scroll-margin-top:72px}
 
   // After a reveal finishes, drop its hook so the element is plain markup again.
   function settle(el, after){
-    setTimeout(function(){ el.removeAttribute('data-r'); el.style.removeProperty('--d'); }, after);
+    setTimeout(function(){
+      el.removeAttribute('data-r'); el.style.removeProperty('--d');
+      // Unmask finished words so their text shadow isn't clipped into boxes over the sky.
+      [].forEach.call(el.querySelectorAll('.rw'), function(w){ w.style.overflow = 'visible'; });
+    }, after);
   }
   function reveal(el, delay){
     el.style.setProperty('--d', delay + 'ms');

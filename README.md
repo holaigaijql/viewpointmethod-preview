@@ -7,7 +7,7 @@ Static pages: `/`, `/method/`, `/plan/`, `/the-guru-theory/`. All images and vid
 Media sources in `assets/media/`:
 - Viewpoint Method's own photos and the story video (copied from the former Wix site).
 - `in-person.jpg`, `one-on-one.jpg`, `text-based.jpg`: Unsplash (Unsplash License).
-- `hero.mp4`, `hero-small.mp4`, `hero.jpg`: Pexels video 7593620 by Roman Odintsov (Pexels License).
+- `hero.mp4`, `hero-small.mp4`, `hero.jpg`: Pexels video 5354680 by Magda Ehlers (Pexels License), cut from a locked-off stretch (2.9s to 16.2s) into a seamless 10.2s crossfade loop. The same loop is used as the podcast background.
 - `plan-hero.jpg`: Pexels photo 35097802 by David Kanigan (Pexels License).
 - `dock.jpg`: Pexels photo 16157573 by Merve (Pexels License).
 
